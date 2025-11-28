@@ -1,134 +1,163 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { v4 as uuidv4 } from "uuid";
 
 export default function AddTransactionModal({ isOpen, onClose, onAdd }) {
-  const [type, setType] = useState("expense");
+  const [type, setType] = useState("income");
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("Food");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState("");
+  const [category, setCategory] = useState("");
 
-  if (!isOpen) return null;
+  // ✔ Separate category lists
+  const incomeCategories = [
+    "Salary",
+    "Freelancing",
+    "Investments",
+    "Business",
+    "Bonus",
+    "Other",
+  ];
+
+  const expenseCategories = [
+    "Food",
+    "Fuel",
+    "Shopping",
+    "Bills",
+    "Travel",
+    "Health",
+    "Entertainment",
+    "Other",
+  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!amount.trim()) return;
+    if (!title || !amount || !date || !category) {
+      alert("Please fill all fields");
+      return;
+    }
 
     const newTx = {
-      id: uuidv4(),
+      id: Date.now().toString(),
       type,
       title,
       amount: Number(amount),
-      category,
       date,
+      category,
     };
 
     onAdd(newTx);
-    onClose();
 
     // Reset form
-    setType("expense");
     setTitle("");
     setAmount("");
-    setCategory("Food");
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate("");
+    setCategory("");
+
+    onClose();
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50">
-      {/* Modal (Bottom Sheet Style) */}
+    <motion.div
+      className="fixed inset-0 bg-black/50 flex justify-center items-center z-50"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
       <motion.div
-        initial={{ y: 300, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 120 }}
-        className="bg-slate-800 w-full max-w-lg p-6 rounded-t-3xl"
+        className="bg-white rounded-lg p-6 w-96 text-black"
+        initial={{ scale: 0.8 }}
+        animate={{ scale: 1 }}
       >
-        <h2 className="text-xl font-bold mb-4">Add Transaction</h2>
+        <h2 className="text-xl font-semibold mb-4 text-center">
+          Add Transaction
+        </h2>
+
+        {/* TYPE SELECT (income / expense) */}
+        <div className="flex gap-4 mb-4">
+          <button
+            className={`flex-1 py-2 rounded-lg font-semibold ${
+              type === "income" ? "bg-green-500 text-white" : "bg-gray-200"
+            }`}
+            onClick={() => setType("income")}
+          >
+            Income
+          </button>
+
+          <button
+            className={`flex-1 py-2 rounded-lg font-semibold ${
+              type === "expense" ? "bg-red-500 text-white" : "bg-gray-200"
+            }`}
+            onClick={() => setType("expense")}
+          >
+            Expense
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          {/* Type Selector */}
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => setType("expense")}
-              className={`flex-1 py-2 rounded-lg ${
-                type === "expense" ? "bg-red-500" : "bg-slate-700"
-              }`}
-            >
-              Expense
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setType("income")}
-              className={`flex-1 py-2 rounded-lg ${
-                type === "income" ? "bg-green-500" : "bg-slate-700"
-              }`}
-            >
-              Income
-            </button>
-          </div>
-
+          {/* TITLE */}
           <input
             type="text"
-            placeholder="Title"
-            className="w-full p-3 rounded-lg bg-slate-700 outline-none"
+            placeholder="Title (e.g., Salary, Food, Bonus)"
+            className="w-full p-2 border rounded-lg"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
 
+          {/* AMOUNT */}
           <input
             type="number"
             placeholder="Amount"
-            className="w-full p-3 rounded-lg bg-slate-700 outline-none"
+            className="w-full p-2 border rounded-lg"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            required
           />
 
-          {/* Category */}
-          <select
-            className="w-full p-3 rounded-lg bg-slate-700 outline-none"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option>Food</option>
-            <option>Travel</option>
-            <option>Shopping</option>
-            <option>Bills</option>
-            <option>Fuel</option>
-            <option>Entertainment</option>
-          </select>
-
-          {/* Date */}
+          {/* DATE */}
           <input
             type="date"
-            className="w-full p-3 rounded-lg bg-slate-700 outline-none"
+            className="w-full p-2 border rounded-lg"
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
 
-          <div className="flex justify-between mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-slate-600 rounded-lg"
-            >
-              Cancel
-            </button>
+          {/* CATEGORY */}
+          <select
+            className="w-full p-2 border rounded-lg"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">Select Category</option>
 
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 rounded-lg"
-            >
-              Add
-            </button>
-          </div>
+            {(type === "income"
+              ? incomeCategories
+              : expenseCategories
+            ).map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+
+          {/* SUBMIT */}
+          <button
+            type="submit"
+            className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold"
+          >
+            Add
+          </button>
         </form>
+
+        {/* CLOSE BUTTON */}
+        <button
+          className="mt-4 w-full text-center text-red-500 font-semibold"
+          onClick={onClose}
+        >
+          Cancel
+        </button>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
